@@ -1,175 +1,126 @@
-mod lab2;
-type Matrix = Vec<Vec<f64>>;
-type Vector = Vec<f64>;
 
-
-fn multiply_matrix(a: &Matrix, b: &Matrix) -> Matrix {
-    let rows_a = a.len();
-    if rows_a == 0 {
-        panic!("Матриця A не може бути порожньою.");
+// З. 1. Знайти суму елементів одновимірного масиву (цикл while).
+fn task_1_sum_while(arr: &[i32; 5]) -> i32 {
+    let mut sum: i32 = 0;
+    let mut i: usize = 0;
+    while i < arr.len() {
+        sum = sum + arr[i];
+        i = i + 1;
     }
-    let cols_a = a[0].len();
-    let rows_b = b.len();
-    if rows_b == 0 {
-        panic!("Матриця B не може бути порожньою.");
+    sum
+}
+
+// З. 2. Знайти суму елементів одновимірного масиву (цикл for).
+fn task_2_print_elements(arr: &[i32; 5]) {
+    print!("Array elements (Z. 2): ");
+    for i in 0..5 {
+        print!("{} ", arr[i]);
     }
-    let cols_b = b[0].len();
+    println!();
+}
 
-    if cols_a != rows_b {
-        panic!("Неможливо помножити матриці: кількість стовпців A ({}) має дорівнювати кількості рядків B ({}).", cols_a, rows_b); // [cite: 97, 155]
+// З. 3. Доступ до елементів масиву за допомогою функції iter().
+fn task_3_print_iter(arr: &[i32; 5]) {
+    print!("Array elements (Z. 3, iter): ");
+    for item in arr.iter() {
+        print!("{} ", item);
     }
+    println!();
+}
 
-    let mut result = vec![vec![0.0; cols_b]; rows_a];
+// З. 4. Передавання масиву до функції її значеннями (копіювання).
+fn task_4_modify_by_value(mut int_arr: [i32; 5]) -> [i32; 5] {
+    for i in 0..5 {
+        int_arr[i] = 10;
+    }
+    println!("  Array elements inside task_4_modify_by_value() function:\n  {:?}", int_arr);
+    int_arr
+}
 
-    for i in 0..rows_a { 
-        for j in 0..cols_b { 
-            let mut sum = 0.0;
-            for k in 0..cols_a { 
-                sum += a[i][k] * b[k][j];
-            }
-            result[i][j] = sum;
+// З. 5. Передавання масиву до функції через посилання (by reference).
+fn task_5_modify_by_reference(int_arr: &mut [i32; 5]) {
+    for i in 0..5 {
+        int_arr[i] = 10;
+    }
+    println!("  Array elements inside task_5_modify_by_reference() function:\n  {:?}", int_arr);
+}
+
+// З. 6. Програма знаходить найбільший елемент масиву.
+fn task_6_find_largest(arr: &[i32; 5]) -> i32 {
+    let mut large = arr[0];
+    let mut i: usize = 1;
+    while i < arr.len() {
+        if large < arr[i] {
+            large = arr[i]
         }
+        i = i + 1;
     }
-    result
+    large
 }
 
-fn scalar_matrix_mult(matrix: &Matrix, scalar: f64) -> Matrix {
-    let rows = matrix.len();
-    if rows == 0 {
-        return Vec::new();
-    }
-    let cols = matrix[0].len();
+// З. 7. Програма знаходить другий найбільший елемент масиву.
+fn task_7_find_second_largest(arr: &[i32; 5]) -> i32 {
+    let mut large1: i32 = arr[0];
+    let mut large2: i32 = 0;
+    let mut i: usize = 1;
 
-    let mut result = vec![vec![0.0; cols]; rows];
-
-    for i in 0..rows {
-        for j in 0..cols {
-            result[i][j] = matrix[i][j] * scalar;
+    while i < arr.len() {
+        if arr[i] > large1 {
+            large2 = large1;
+            large1 = arr[i];
+        } else if arr[i] > large2 {
+            large2 = arr[i];
         }
+        i = i + 1;
     }
-    result
+    large2
 }
-
-fn add_matrices(a: &Matrix, b: &Matrix) -> Matrix {
-    let rows = a.len();
-    if rows == 0 {
-        return Vec::new();
-    }
-    let cols = a[0].len();
-
-    if rows != b.len() || cols != b[0].len() {
-        panic!("Неможливо додати матриці: розміри мають бути однаковими.");
-    }
-
-    let mut result = vec![vec![0.0; cols]; rows];
-
-    for i in 0..rows {
-        for j in 0..cols {
-            result[i][j] = a[i][j] + b[i][j];
-        }
-    }
-    result
-}
-
-fn scalar_vector_mult(vector: &Vector, scalar: f64) -> Vector {
-    let size = vector.len();
-    let mut result = vec![0.0; size];
-
-    for i in 0..size {
-        result[i] = vector[i] * scalar;
-    }
-    result
-}
-
-fn subtract_vectors(a: &Vector, b: &Vector) -> Vector {
-    let size = a.len();
-
-    if size != b.len() {
-        panic!("Неможливо відняти вектори: довжини мають бути однаковими.");
-    }
-
-    let mut result = vec![0.0; size];
-
-    for i in 0..size {
-        result[i] = a[i] - b[i];
-    }
-    result
-}
-
-fn multiply_matrix_vector(matrix: &Matrix, vector: &Vector) -> Vector {
-    let m = matrix.len(); 
-    let n = vector.len(); 
-
-    if m == 0 || n == 0 || matrix[0].len() != n {
-        panic!("Розміри матриці та вектора несумісні для множення."); 
-    }
-
-    let mut result = vec![0.0; m]; 
-
-    for i in 0..m { 
-        for j in 0..n { 
-            result[i] += matrix[i][j] * vector[j]; // [cite: 15, 48]
-        }
-    }
-    result
-}
-
-// --- [ГОЛОВНА ФУНКЦІЯ] ---
 
 fn main() {
-    // 1. Ініціалізація вихідних даних (конвертація у f64) [cite: 187, 188]
+    println!("*** Об'єднане виконання основних завдань ЛР 2 ***");
+    println!("--------------------------------------------------");
 
-    // Матриця N (4x4)
-    let n: Matrix = vec![
-        vec![-1.0, 1.0, 0.0, 1.0],
-        vec![0.0, 1.0, -2.0, 0.0],
-        vec![-1.0, 1.0, 0.0, 2.0],
-        vec![-1.0, -2.0, 2.0, 1.0],
-    ];
+    // З. 1. Сума елементів (while)
+    let arr1: [i32; 5] = [1, 2, 3, 4, 5];
+    let sum1 = task_1_sum_while(&arr1);
+    println!("Р. 1. Sum of array elements is: {}", sum1);
+    println!("(Output: 15)\n");
 
-    // Матриця M (4x4)
-    let m: Matrix = vec![
-        vec![-1.0, 1.0, 3.0, -1.0],
-        vec![2.0, 1.0, 2.0, 0.0],
-        vec![-1.0, 0.0, 0.0, 2.0],
-        vec![-1.0, 2.0, 1.0, 1.0],
-    ];
+    // З. 2. Виведення елементів (for index)
+    let arr2: [i32; 5] = [1, 2, 3, 4, 5];
+    print!("Р. 2. ");
+    task_2_print_elements(&arr2);
+    println!("(Output: 1 2 3 4 5)\n");
 
-    // Вектор w (4x1)
-    let w: Vector = vec![0.0, 1.0, -2.0, -1.0];
+    // З. 3. Виведення елементів (iter)
+    let arr3: [i32; 5] = [1, 2, 3, 4, 5];
+    print!("Р. 3. ");
+    task_3_print_iter(&arr3);
+    println!("(Output: 1 2 3 4 5)\n");
 
-    // Вектор y (4x1)
-    let y: Vector = vec![2.0, 5.0, -1.0, -2.0];
+    // З. 4. Передача за значенням (копіювання)
+    println!("Р. 4. Передавання масиву за значенням:");
+    let int_arr_4: [i32; 5] = [1, 2, 3, 4, 5];
+    let _ = task_4_modify_by_value(int_arr_4); // Модифікація відбувається на копії
+    println!("  Array elements inside main() function:\n  {:?}", int_arr_4);
+    println!("(Output main: [1, 2, 3, 4, 5])\n");
 
-    println!("--- Лабораторна робота №3: Варіант 18 ---");
-    println!("Вираз: (1.1N^2 + M)(3w - y)");
+    // З. 5. Передача за посиланням
+    println!("Р. 5. Передавання масиву за посиланням:");
+    let mut int_arr_5 = [1, 2, 3, 4, 5];
+    task_5_modify_by_reference(&mut int_arr_5); // Модифікація оригінального масиву
+    println!("  Array elements inside main() function:\n  {:?}", int_arr_5);
+    println!("(Output main: [10, 10, 10, 10, 10])\n");
 
-    // 2. Обчислення Матричної Дужки (DM): $1.1N^2 + M$
+    // З. 6. Найбільший елемент
+    let arr6: [i32; 5] = [1, 2, 23, 4, 5];
+    let large6 = task_6_find_largest(&arr6);
+    println!("Р. 6. Largest element is: {}", large6);
+    println!("(Output: 23)\n");
 
-    // 2.1. N^2 = N * N
-    let n_squared = multiply_matrix(&n, &n);
-    // println!("\nМатриця N^2:\n{:?}", n_squared);
-
-    // 2.2. 1.1 * N^2
-    let scaled_n_squared = scalar_matrix_mult(&n_squared, 1.1);
-    // println!("\nМатриця 1.1 * N^2:\n{:?}", scaled_n_squared);
-
-    // 2.3. DM = 1.1N^2 + M
-    let dm = add_matrices(&scaled_n_squared, &m);
-    println!("\n1. Обчислено Матричну Дужку DM = (1.1N^2 + M):");
-    for row in &dm {
-        println!("{:?}", row);
-    }
-
-    let scaled_w = scalar_vector_mult(&w, 3.0);
-
-    let dv = subtract_vectors(&scaled_w, &y);
-    println!("\n2. Обчислено Векторну Дужку DV = (3w - y):");
-    println!("{:?}", dv);
-
-    let rv = multiply_matrix_vector(&dm, &dv);
-
-    // 5. Виведення результату
-    println!("\n3. Кінцевий результат RV = DM * DV:");
-    println!("Результат множення матриці на вектор: {:?}", rv);
+    // З. 7. Другий найбільший елемент
+    let arr7: [i32; 5] = [13, 18, 23, 14, 12];
+    let large2_7 = task_7_find_second_largest(&arr7);
+    println!("Р. 7. Second largest element is: {}", large2_7);
+    println!("(Output: 18)\n");
 }
